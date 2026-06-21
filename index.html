@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>可驗證公正抽獎系統</title>
+<style>
+:root{
+  --p:   #2563eb;
+  --pd:  #1e40af;
+  --ph:  #1d4ed8;
+  --pl:  #93c5fd;
+  --pvl: #eff6ff;
+  --pvlh:#dbeafe;
+  --plb: #bfdbfe;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI','PingFang TC','Microsoft JhengHei',sans-serif;background:#f0f4f8;color:#1e293b;min-height:100vh}
+.container{max-width:880px;margin:0 auto;padding:28px 16px}
+
+/* Header */
+header{text-align:center;margin-bottom:28px;position:relative}
+.header-inner{display:flex;flex-direction:column;align-items:center}
+.header-logo{max-height:64px;max-width:220px;margin-bottom:10px;display:none;border-radius:6px;object-fit:contain}
+header h1{font-size:1.8rem;font-weight:700;color:var(--pd)}
+header p{color:#64748b;margin-top:6px;font-size:0.95rem}
+.settings-toggle{position:absolute;top:0;right:0;background:none;border:1.5px solid #d1d5db;border-radius:8px;padding:6px 11px;cursor:pointer;font-size:0.8rem;color:#64748b;transition:all .2s}
+.settings-toggle:hover{border-color:var(--p);color:var(--p)}
+
+/* Settings panel */
+.settings-panel{background:#fff;border-radius:12px;padding:22px 24px;box-shadow:0 1px 3px rgba(0,0,0,.08);margin-bottom:20px;display:none}
+.settings-panel.open{display:block}
+.settings-sect{font-size:0.78rem;font-weight:700;color:#94a3b8;letter-spacing:.06em;text-transform:uppercase;margin:0 0 12px}
+.settings-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+@media(max-width:600px){.settings-grid{grid-template-columns:1fr}}
+.theme-swatches{display:flex;gap:8px;margin-top:6px;flex-wrap:wrap;align-items:center}
+.swatch{width:28px;height:28px;border-radius:50%;cursor:pointer;border:3px solid transparent;transition:all .2s;flex-shrink:0}
+.swatch.active{border-color:#1e293b;transform:scale(1.1)}
+.swatch:hover:not(.active){transform:scale(1.12)}
+.color-custom-row{display:flex;align-items:center;gap:8px;margin-top:10px}
+.color-custom-row span{font-size:0.78rem;color:#64748b}
+input[type=color]{width:34px;height:28px;padding:1px 2px;border:1.5px solid #d1d5db;border-radius:6px;cursor:pointer;background:#fff}
+.logo-row{display:flex;align-items:center;gap:8px;margin-top:6px;flex-wrap:wrap}
+.logo-preview{max-height:36px;max-width:110px;border-radius:4px;display:none;object-fit:contain}
+.btn-sm{padding:5px 11px;font-size:0.78rem}
+
+/* Step nav */
+.steps-nav{display:flex;border-radius:12px;overflow:hidden;background:#e2e8f0;margin-bottom:24px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.step-btn{flex:1;padding:13px 8px;border:none;background:transparent;cursor:pointer;font-size:0.875rem;font-weight:600;color:#64748b;transition:all .2s;line-height:1.3}
+.step-btn.active{background:var(--p);color:#fff}
+.step-btn:hover:not(.active){background:#cbd5e1}
+
+/* Panels */
+.panel{display:none}
+.panel.active{display:block}
+
+/* Card */
+.card{background:#fff;border-radius:12px;padding:24px;box-shadow:0 1px 3px rgba(0,0,0,.08);margin-bottom:16px}
+.card-title{font-size:1rem;font-weight:700;color:var(--pd);margin-bottom:18px;display:flex;align-items:center;gap:9px}
+.step-badge{background:var(--p);color:#fff;width:22px;height:22px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:0.75rem;font-weight:700;flex-shrink:0}
+
+/* Form */
+label{display:block;font-size:0.8rem;font-weight:600;color:#475569;margin-bottom:5px;margin-top:14px}
+label:first-child{margin-top:0}
+textarea,input[type=number],input[type=text]{width:100%;padding:9px 12px;border:1.5px solid #d1d5db;border-radius:8px;font-size:0.875rem;font-family:inherit;transition:border-color .2s;background:#fafafa}
+textarea:focus,input[type=text]:focus,input[type=number]:focus{outline:none;border-color:var(--p);background:#fff;box-shadow:0 0 0 3px var(--pvl)}
+textarea{resize:vertical;min-height:130px;font-size:0.8rem}
+input[type=number]{width:120px}
+
+/* Drop zone */
+.dropzone{border:2px dashed var(--pl);border-radius:10px;padding:20px;text-align:center;cursor:pointer;background:var(--pvl);transition:all .2s;margin-bottom:10px}
+.dropzone:hover,.dropzone.over{border-color:var(--p);background:var(--pvlh)}
+.dropzone .dz-main{color:var(--p);font-weight:600;font-size:0.9rem}
+.dropzone .dz-sub{color:#94a3b8;font-size:0.78rem;margin-top:3px}
+
+/* CSV column picker */
+.csv-picker{background:#f8fafc;border:1.5px solid #e2e8f0;border-radius:8px;padding:12px 14px;margin-top:8px;display:none}
+.csv-picker.show{display:block}
+.csv-picker label{margin-top:0;color:var(--pd)}
+.csv-picker select{width:100%;margin-top:6px;padding:7px 10px;border:1.5px solid #d1d5db;border-radius:6px;font-size:0.875rem;font-family:inherit;background:#fff;cursor:pointer}
+.csv-picker select:focus{outline:none;border-color:var(--p)}
+
+/* Buttons */
+.btn{padding:9px 18px;border:none;border-radius:8px;font-size:0.875rem;font-weight:600;cursor:pointer;transition:all .2s;display:inline-flex;align-items:center;gap:5px;text-decoration:none}
+.btn-primary{background:var(--p);color:#fff}
+.btn-primary:hover{background:var(--ph)}
+.btn-primary:disabled{background:var(--pl);cursor:not-allowed}
+.btn-outline{background:#fff;color:#475569;border:1.5px solid #d1d5db}
+.btn-outline:hover{background:#f1f5f9;border-color:#94a3b8}
+.btn-green{background:#16a34a;color:#fff}
+.btn-green:hover{background:#15803d}
+.btn-remove{background:#fee2e2;color:#dc2626;border:none;width:26px;height:26px;border-radius:50%;font-size:0.9rem;padding:0;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;transition:background .2s}
+.btn-remove:hover{background:#fca5a5}
+.row-end{display:flex;justify-content:flex-end;gap:8px;margin-top:16px;flex-wrap:wrap}
+.row-gap{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap}
+
+/* Hash display */
+.hash-box{background:#f8fafc;border:1.5px solid #e2e8f0;border-radius:8px;padding:10px 14px;font-family:'Courier New',monospace;font-size:0.72rem;word-break:break-all;color:var(--pd);display:flex;align-items:center;gap:8px;margin-top:6px}
+.hash-val{flex:1}
+.copy-btn{padding:3px 9px;font-size:0.72rem;flex-shrink:0}
+
+/* Seed rows */
+.seeds-wrap{display:flex;flex-direction:column;gap:7px;margin:8px 0 10px}
+.seed-row{display:flex;align-items:center;gap:8px}
+.seed-no{font-size:0.75rem;color:#94a3b8;min-width:36px;text-align:right}
+
+/* Info rows */
+.info-table{width:100%;border-collapse:collapse;margin-top:4px}
+.info-table td{padding:6px 4px;font-size:0.875rem;border-bottom:1px solid #f1f5f9}
+.info-table td:first-child{color:#6b7280;width:100px}
+.info-table td:last-child{font-weight:600}
+.info-table tr:last-child td{border-bottom:none}
+
+/* Winners */
+.winners-card{background:linear-gradient(135deg,var(--pvl) 0%,#f0fdf4 100%);border:2px solid var(--pl);border-radius:12px;padding:20px}
+.winners-title{text-align:center;font-size:1rem;font-weight:700;color:var(--pd);margin-bottom:14px}
+.winner-row{display:flex;align-items:center;gap:12px;padding:9px 12px;border-radius:8px;background:#fff;margin-bottom:7px;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.winner-row:last-child{margin-bottom:0}
+.rank-badge{background:var(--p);color:#fff;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:0.8rem;flex-shrink:0}
+.rank-badge.gold{background:#d97706}
+.rank-badge.silver{background:#94a3b8}
+.rank-badge.bronze{background:#b45309}
+.winner-name{font-size:1rem;font-weight:600}
+
+/* Verify result */
+.v-pass{background:#f0fdf4;border:2px solid #86efac;border-radius:12px;padding:22px}
+.v-fail{background:#fef2f2;border:2px solid #fca5a5;border-radius:12px;padding:22px}
+.v-icon{font-size:2.2rem;text-align:center;margin-bottom:6px}
+.v-title{font-size:1.1rem;font-weight:700;text-align:center;margin-bottom:12px}
+.v-pass .v-title{color:#16a34a}
+.v-fail .v-title{color:#dc2626}
+.v-errors{padding-left:18px;font-size:0.875rem;color:#991b1b}
+.v-errors li{margin-bottom:4px}
+
+/* Alert */
+.alert{padding:9px 13px;border-radius:8px;font-size:0.82rem;margin-bottom:12px}
+.alert-blue{background:var(--pvl);color:var(--pd);border:1px solid var(--plb)}
+.alert-green{background:#f0fdf4;color:#166534;border:1px solid #bbf7d0}
+
+/* 2-col grid */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:600px){.grid2{grid-template-columns:1fr}}
+.mt8{margin-top:8px}
+.mt14{margin-top:14px}
+</style>
+</head>
+<body>
+<div class="container">
+
+<header>
+  <div class="header-inner">
+    <img class="header-logo" id="header-logo" src="" alt="logo">
+    <h1 id="header-title">可驗證公正抽獎系統</h1>
+    <p id="header-subtitle">名單承諾 &middot; 多方種子 &middot; 結果可重現 &middot; 完整稽核紀錄</p>
+  </div>
+  <button class="settings-toggle" onclick="toggleSettings()">⚙ 客製化設定</button>
+</header>
+
+<!-- ═══════════════ 客製化設定面板 ═══════════════ -->
+<div class="settings-panel" id="settings-panel">
+  <div class="settings-grid">
+
+    <div>
+      <div class="settings-sect">活動資訊</div>
+      <label>活動名稱</label>
+      <input type="text" id="cfg-title" placeholder="可驗證公正抽獎系統" oninput="applyConfig()">
+      <label>副標題</label>
+      <input type="text" id="cfg-subtitle" placeholder="名單承諾 · 多方種子 · 結果可重現" oninput="applyConfig()">
+      <label>主辦單位 Logo</label>
+      <div class="logo-row">
+        <img class="logo-preview" id="logo-preview" src="" alt="logo">
+        <button class="btn btn-outline btn-sm" onclick="$('file-logo').click()">上傳圖片</button>
+        <button class="btn btn-outline btn-sm" id="btn-rm-logo" onclick="removeLogo()" style="display:none">移除</button>
+        <input type="file" id="file-logo" accept="image/*" style="display:none" onchange="onLogoFile(this)">
+      </div>
+    </div>
+
+    <div>
+      <div class="settings-sect">色彩主題</div>
+      <label style="margin-top:0">預設主題</label>
+      <div class="theme-swatches" id="theme-swatches">
+        <div class="swatch active" style="background:#2563eb" data-theme="blue"   onclick="setTheme('blue')"   title="藍色（預設）"></div>
+        <div class="swatch"        style="background:#0d9488" data-theme="teal"   onclick="setTheme('teal')"   title="青綠色"></div>
+        <div class="swatch"        style="background:#7c3aed" data-theme="purple" onclick="setTheme('purple')" title="紫色"></div>
+        <div class="swatch"        style="background:#e11d48" data-theme="rose"   onclick="setTheme('rose')"   title="玫瑰紅"></div>
+        <div class="swatch"        style="background:#d97706" data-theme="amber"  onclick="setTheme('amber')"  title="琥珀色"></div>
+      </div>
+      <div class="color-custom-row">
+        <span>自訂顏色</span>
+        <input type="color" id="color-custom" value="#2563eb" oninput="setCustomColor(this.value)">
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div class="steps-nav">
+  <button class="step-btn active" onclick="showPanel('setup')">步驟一<br>鎖定名單</button>
+  <button class="step-btn" onclick="showPanel('draw')">步驟二<br>執行抽獎</button>
+  <button class="step-btn" onclick="showPanel('verify')">步驟三<br>驗證結果</button>
+</div>
+
+<!-- ═══════════════ 步驟一：Setup ═══════════════ -->
+<div id="panel-setup" class="panel active">
+
+  <div class="card">
+    <div class="card-title"><span class="step-badge">1</span>上傳參與者名單</div>
+
+    <div class="dropzone" id="dz-setup" onclick="$('file-pts').click()">
+      <div class="dz-main">點擊或拖曳 .txt / .csv 檔案至此</div>
+      <div class="dz-sub">CSV 可自動偵測欄位；每行一個姓名；# 開頭為註解；空行與重複姓名自動略過</div>
+    </div>
+    <input type="file" id="file-pts" accept=".txt,.csv,.text" style="display:none" onchange="onPtsFile(this)">
+
+    <!-- CSV 欄位選擇器（偵測到多欄時才顯示） -->
+    <div class="csv-picker" id="csv-picker">
+      <label>偵測到多欄位 CSV，請選擇用於抽獎的欄位：</label>
+      <select id="csv-col-select" onchange="applyColPick()"></select>
+    </div>
+
+    <label>或直接貼上名單</label>
+    <textarea id="pts-text" placeholder="王小明&#10;李美玲&#10;張建國&#10;...（每行一個）" oninput="onPtsInput()"></textarea>
+  </div>
+
+  <div class="card" id="setup-result" style="display:none">
+    <div class="card-title"><span class="step-badge">1</span>承諾資訊</div>
+    <table class="info-table">
+      <tr><td>參與者人數</td><td id="s-count">—</td></tr>
+      <tr><td>建立時間</td><td id="s-time">—</td></tr>
+    </table>
+    <label>名單 SHA-256&nbsp;<small style="font-weight:400;color:#94a3b8">（請在抽獎前公開此值，供所有人記錄備查）</small></label>
+    <div class="hash-box">
+      <span class="hash-val" id="s-hash">—</span>
+      <button class="btn btn-outline copy-btn" onclick="copyText('s-hash','雜湊值')">複製</button>
+    </div>
+    <div class="row-end mt14">
+      <button class="btn btn-outline" onclick="dlCommitment()">下載承諾檔 JSON</button>
+      <button class="btn btn-green" onclick="showPanel('draw')">前往步驟二：執行抽獎 →</button>
+    </div>
+  </div>
+
+</div>
+
+<!-- ═══════════════ 步驟二：Draw ═══════════════ -->
+<div id="panel-draw" class="panel">
+
+  <div class="card">
+    <div class="card-title"><span class="step-badge">2</span>承諾檔狀態</div>
+    <div class="alert alert-blue">完成步驟一後資料會自動帶入；也可以在此上傳外部承諾檔。</div>
+    <div class="row-gap">
+      <div style="flex:1">
+        <label>已載入承諾</label>
+        <div class="hash-box"><span class="hash-val" id="d-cmt-status" style="color:#94a3b8">尚未載入</span></div>
+      </div>
+      <div>
+        <label>&nbsp;</label>
+        <button class="btn btn-outline" onclick="$('file-cmt').click()">上傳承諾檔</button>
+        <input type="file" id="file-cmt" accept=".json" style="display:none" onchange="onCmtFile(this)">
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="step-badge">2</span>抽獎設定</div>
+    <label>抽出人數</label>
+    <input type="number" id="d-count" value="1" min="1" style="width:100px">
+
+    <label style="margin-top:16px">各方隨機種子 <small style="font-weight:400;color:#94a3b8">（每位見證人各自輸入自己的隨機文字）</small></label>
+    <div class="seeds-wrap" id="seeds-wrap">
+      <div class="seed-row">
+        <span class="seed-no">第 1 方</span>
+        <input type="text" placeholder="輸入任意隨機文字…">
+        <button class="btn-remove" onclick="rmSeed(this)" style="visibility:hidden">×</button>
+      </div>
+    </div>
+    <button class="btn btn-outline" onclick="addSeed()">＋ 新增見證人</button>
+
+    <div class="row-end">
+      <button class="btn btn-primary" id="btn-draw" onclick="execDraw()">執行抽獎</button>
+    </div>
+  </div>
+
+  <div class="card" id="draw-result" style="display:none">
+    <div class="card-title"><span class="step-badge">2</span>抽獎結果</div>
+    <div class="winners-card" id="winners-box"></div>
+    <label style="margin-top:16px">最終種子（公開，驗證需要）</label>
+    <div class="hash-box">
+      <span class="hash-val" id="d-final-seed">—</span>
+      <button class="btn btn-outline copy-btn" onclick="copyText('d-final-seed','最終種子')">複製</button>
+    </div>
+    <div class="row-end">
+      <button class="btn btn-outline" onclick="dlDrawRecord()">下載稽核紀錄 JSON</button>
+      <button class="btn btn-green" onclick="gotoVerify()">前往步驟三：驗證 →</button>
+    </div>
+  </div>
+
+</div>
+
+<!-- ═══════════════ 步驟三：Verify ═══════════════ -->
+<div id="panel-verify" class="panel">
+
+  <div class="card">
+    <div class="card-title"><span class="step-badge">3</span>上傳驗證檔案</div>
+    <div class="alert alert-blue">完成步驟二後可直接點「前往步驟三」自動帶入；或手動上傳兩份 JSON 進行獨立驗證。</div>
+    <div class="grid2">
+      <div>
+        <label>承諾檔（commitment_xxx.json）</label>
+        <div class="dropzone" onclick="$('file-v-cmt').click()" style="padding:16px">
+          <div class="dz-main" id="v-cmt-name">點擊上傳</div>
+        </div>
+        <input type="file" id="file-v-cmt" accept=".json" style="display:none" onchange="onVCmt(this)">
+      </div>
+      <div>
+        <label>稽核紀錄（draw_xxx.json）</label>
+        <div class="dropzone" onclick="$('file-v-rec').click()" style="padding:16px">
+          <div class="dz-main" id="v-rec-name">點擊上傳</div>
+        </div>
+        <input type="file" id="file-v-rec" accept=".json" style="display:none" onchange="onVRec(this)">
+      </div>
+    </div>
+    <div class="row-end">
+      <button class="btn btn-primary" onclick="execVerify()">開始驗證</button>
+    </div>
+  </div>
+
+  <div id="verify-result" style="display:none;margin-top:4px"></div>
+
+</div>
+
+</div><!-- /container -->
+<script>
+// ─── Shortcuts ───
+const $ = id => document.getElementById(id);
+
+// ─── App State ───
+const S = {
+  commitment: null,
+  drawRecord: null,
+  vCmt: null,
+  vRec: null,
+  csvParsed: null,   // { headers, rows } from CSV detection
+};
+
+// ═══════════════════════════════════════
+// 色彩主題
+// ═══════════════════════════════════════
+const THEMES = {
+  // [--p, --pd, --ph, --pl, --pvl, --pvlh, --plb]
+  blue:   ['#2563eb','#1e40af','#1d4ed8','#93c5fd','#eff6ff','#dbeafe','#bfdbfe'],
+  teal:   ['#0d9488','#115e59','#0f766e','#5eead4','#f0fdfa','#ccfbf1','#99f6e4'],
+  purple: ['#7c3aed','#4c1d95','#6d28d9','#c4b5fd','#f5f3ff','#ede9fe','#ddd6fe'],
+  rose:   ['#e11d48','#881337','#be123c','#fda4af','#fff1f2','#ffe4e6','#fecdd3'],
+  amber:  ['#d97706','#78350f','#b45309','#fcd34d','#fffbeb','#fef3c7','#fde68a'],
+};
+
+function applyThemeColors([p,pd,ph,pl,pvl,pvlh,plb]) {
+  const r = document.documentElement.style;
+  r.setProperty('--p',   p);
+  r.setProperty('--pd',  pd);
+  r.setProperty('--ph',  ph);
+  r.setProperty('--pl',  pl);
+  r.setProperty('--pvl', pvl);
+  r.setProperty('--pvlh',pvlh);
+  r.setProperty('--plb', plb);
+}
+
+function setTheme(name) {
+  if (!THEMES[name]) return;
+  applyThemeColors(THEMES[name]);
+  document.querySelectorAll('.swatch').forEach(s => s.classList.toggle('active', s.dataset.theme === name));
+  $('color-custom').value = THEMES[name][0];
+}
+
+function hexToHsl(hex) {
+  let r = parseInt(hex.slice(1,3),16)/255;
+  let g = parseInt(hex.slice(3,5),16)/255;
+  let b = parseInt(hex.slice(5,7),16)/255;
+  const max = Math.max(r,g,b), min = Math.min(r,g,b);
+  let h, s, l = (max + min) / 2;
+  if (max === min) { h = s = 0; } else {
+    const d = max - min;
+    s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+    switch (max) {
+      case r: h = (g - b) / d + (g < b ? 6 : 0); break;
+      case g: h = (b - r) / d + 2; break;
+      default: h = (r - g) / d + 4;
+    }
+    h /= 6;
+  }
+  return [Math.round(h * 360), Math.round(s * 100), Math.round(l * 100)];
+}
+
+function hslToHex(h, s, l) {
+  s /= 100; l /= 100;
+  const a = s * Math.min(l, 1 - l);
+  const f = n => {
+    const k = (n + h / 30) % 12;
+    const c = l - a * Math.max(-1, Math.min(k - 3, Math.min(9 - k, 1)));
+    return Math.round(255 * c).toString(16).padStart(2, '0');
+  };
+  return '#' + f(0) + f(8) + f(4);
+}
+
+function setCustomColor(hex) {
+  if (!/^#[0-9a-fA-F]{6}$/.test(hex)) return;
+  const [h, s, l] = hexToHsl(hex);
+  const cl = (v, mn, mx) => Math.max(mn, Math.min(mx, v));
+  applyThemeColors([
+    hex,
+    hslToHex(h, s, cl(l - 16, 5, 95)),
+    hslToHex(h, s, cl(l - 8,  5, 95)),
+    hslToHex(h, cl(s, 30, 80), cl(l + 28, 70, 92)),
+    hslToHex(h, cl(s, 20, 60), cl(l + 48, 92, 98)),
+    hslToHex(h, cl(s, 20, 60), cl(l + 43, 88, 96)),
+    hslToHex(h, cl(s, 20, 60), cl(l + 36, 84, 94)),
+  ]);
+  document.querySelectorAll('.swatch').forEach(s => s.classList.remove('active'));
+}
+
+// ═══════════════════════════════════════
+// 活動資訊客製化
+// ═══════════════════════════════════════
+function toggleSettings() {
+  $('settings-panel').classList.toggle('open');
+}
+
+function applyConfig() {
+  const title = $('cfg-title').value.trim() || '可驗證公正抽獎系統';
+  const sub   = $('cfg-subtitle').value.trim() || '名單承諾 · 多方種子 · 結果可重現 · 完整稽核紀錄';
+  $('header-title').textContent = title;
+  $('header-subtitle').textContent = sub;
+  document.title = title;
+}
+
+function onLogoFile(input) {
+  const f = input.files[0]; if (!f) return;
+  const url = URL.createObjectURL(f);
+  $('header-logo').src = url;
+  $('header-logo').style.display = 'block';
+  $('logo-preview').src = url;
+  $('logo-preview').style.display = 'inline-block';
+  $('btn-rm-logo').style.display = 'inline-flex';
+}
+
+function removeLogo() {
+  $('header-logo').style.display = 'none';
+  $('logo-preview').style.display = 'none';
+  $('btn-rm-logo').style.display = 'none';
+  $('file-logo').value = '';
+}
+
+// ═══════════════════════════════════════
+// Utils
+// ═══════════════════════════════════════
+function bytesToHex(b) {
+  return Array.from(b).map(x => x.toString(16).padStart(2, '0')).join('');
+}
+function isoNow() { return new Date().toISOString(); }
+function tsTag()  { return new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19); }
+function readFile(file) {
+  return new Promise((res, rej) => {
+    const r = new FileReader();
+    r.onload = e => res(e.target.result);
+    r.onerror = rej;
+    r.readAsText(file, 'UTF-8');
+  });
+}
+function dlJson(obj, name) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(obj, null, 2)], {type:'application/json'}));
+  a.download = name;
+  a.click();
+}
+function copyText(id, label) {
+  navigator.clipboard.writeText($(id).textContent)
+    .then(() => alert(label + ' 已複製到剪貼簿'));
+}
+function parseParticipants(text) {
+  const seen = new Set(), result = [];
+  for (const line of text.split('\n')) {
+    const n = line.trim();
+    if (n && !n.startsWith('#') && !seen.has(n)) { seen.add(n); result.push(n); }
+  }
+  return result;
+}
+
+// ═══════════════════════════════════════
+// CSV 多欄位解析
+// ═══════════════════════════════════════
+function parseCSVLine(line) {
+  const result = [];
+  let cur = '', inQuote = false;
+  for (let i = 0; i < line.length; i++) {
+    const c = line[i];
+    if (c === '"') {
+      if (inQuote && line[i + 1] === '"') { cur += '"'; i++; }
+      else inQuote = !inQuote;
+    } else if (c === ',' && !inQuote) {
+      result.push(cur.trim()); cur = '';
+    } else cur += c;
+  }
+  result.push(cur.trim());
+  return result;
+}
+
+function detectCSV(text) {
+  const lines = text.split('\n').filter(l => l.trim() && !l.trim().startsWith('#'));
+  if (!lines.length) return null;
+  const firstCells = parseCSVLine(lines[0]);
+  if (firstCells.length < 2) return null;
+
+  // 第一列全部非數字 → 視為標頭列
+  const hasHeader = firstCells.every(c => c && isNaN(c));
+  const headers   = hasHeader ? firstCells : firstCells.map((_, i) => '欄位 ' + (i + 1));
+  const dataLines = hasHeader ? lines.slice(1) : lines;
+  const rows      = dataLines.map(l => parseCSVLine(l));
+  return { headers, rows };
+}
+
+function extractColumn(rows, colIdx) {
+  const seen = new Set(), result = [];
+  for (const row of rows) {
+    const v = (row[colIdx] || '').trim();
+    if (v && !seen.has(v)) { seen.add(v); result.push(v); }
+  }
+  return result;
+}
+
+// ═══════════════════════════════════════
+// Crypto（演算法與 lottery.py 完全一致）
+// ═══════════════════════════════════════
+async function sha256Hex(text) {
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+  return bytesToHex(new Uint8Array(buf));
+}
+async function deriveFinalSeed(seeds, plistHash) {
+  const hashes = await Promise.all(seeds.map(s =>
+    crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)).then(b => new Uint8Array(b))
+  ));
+  const combined = new Uint8Array(32);
+  for (const h of hashes) for (let i = 0; i < 32; i++) combined[i] ^= h[i];
+  const key = await crypto.subtle.importKey('raw', combined, {name:'HMAC',hash:'SHA-256'}, false, ['sign']);
+  const sig = await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(plistHash));
+  return bytesToHex(new Uint8Array(sig));
+}
+function sm64(state) {
+  state = BigInt.asUintN(64, state + 0x9E3779B97F4A7C15n);
+  let z = state;
+  z = BigInt.asUintN(64, (z ^ (z >> 30n)) * 0xBF58476D1CE4E5B9n);
+  z = BigInt.asUintN(64, (z ^ (z >> 27n)) * 0x94D049BB133111EBn);
+  return { state, val: z ^ (z >> 31n) };
+}
+function deterministicDraw(participants, count, seedHex) {
+  let st = BigInt('0x' + seedHex.slice(0, 16));
+  const pool = [...participants];
+  for (let i = pool.length - 1; i > 0; i--) {
+    const r = sm64(st); st = r.state;
+    const j = Number(r.val % BigInt(i + 1));
+    [pool[i], pool[j]] = [pool[j], pool[i]];
+  }
+  return pool.slice(0, count);
+}
+
+// ═══════════════════════════════════════
+// Panel nav
+// ═══════════════════════════════════════
+function showPanel(id) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.step-btn').forEach(b => b.classList.remove('active'));
+  $('panel-' + id).classList.add('active');
+  document.querySelectorAll('.step-btn')[['setup','draw','verify'].indexOf(id)].classList.add('active');
+}
+
+// ═══════════════════════════════════════
+// Step 1: Setup
+// ═══════════════════════════════════════
+async function commitParticipants(pts) {
+  if (!pts.length) return;
+  const phash = await sha256Hex(pts.join('\n'));
+  S.commitment = { phase:'setup', created_at:isoNow(), participants_count:pts.length, participants_hash:phash, participants:pts };
+  $('s-count').textContent = pts.length.toLocaleString() + ' 人';
+  $('s-time').textContent  = S.commitment.created_at;
+  $('s-hash').textContent  = phash;
+  $('setup-result').style.display = 'block';
+  updateCmtStatus();
+}
+
+async function onPtsFile(input) {
+  const f = input.files[0]; if (!f) return;
+  const text = await readFile(f);
+  S.csvParsed = null;
+
+  const csv = detectCSV(text);
+  if (csv) {
+    S.csvParsed = csv;
+    const sel = $('csv-col-select');
+    sel.innerHTML = csv.headers.map((h, i) => `<option value="${i}">${h}</option>`).join('');
+    $('csv-picker').classList.add('show');
+    const pts = extractColumn(csv.rows, 0);
+    $('pts-text').value = pts.join('\n');
+    await commitParticipants(pts);
+  } else {
+    $('csv-picker').classList.remove('show');
+    $('pts-text').value = text;
+    await commitParticipants(parseParticipants(text));
+  }
+}
+
+async function applyColPick() {
+  if (!S.csvParsed) return;
+  const colIdx = parseInt($('csv-col-select').value);
+  const pts = extractColumn(S.csvParsed.rows, colIdx);
+  $('pts-text').value = pts.join('\n');
+  await commitParticipants(pts);
+}
+
+let _ptTimer;
+function onPtsInput() {
+  S.csvParsed = null;
+  $('csv-picker').classList.remove('show');
+  clearTimeout(_ptTimer);
+  _ptTimer = setTimeout(() => commitParticipants(parseParticipants($('pts-text').value)), 400);
+}
+
+function dlCommitment() {
+  if (!S.commitment) return;
+  dlJson(S.commitment, 'commitment_' + tsTag() + '.json');
+}
+
+// Drag & drop
+const dz = $('dz-setup');
+dz.addEventListener('dragover',  e => { e.preventDefault(); dz.classList.add('over'); });
+dz.addEventListener('dragleave', () => dz.classList.remove('over'));
+dz.addEventListener('drop', async e => {
+  e.preventDefault(); dz.classList.remove('over');
+  const f = e.dataTransfer.files[0]; if (!f) return;
+  await onPtsFile({ files: [f] });
+});
+
+// ═══════════════════════════════════════
+// Step 2: Draw
+// ═══════════════════════════════════════
+function updateCmtStatus() {
+  const el = $('d-cmt-status');
+  if (S.commitment) {
+    el.textContent = S.commitment.participants_count.toLocaleString() + ' 人｜雜湊 ' + S.commitment.participants_hash.slice(0, 20) + '…';
+    el.style.color = '#16a34a';
+  } else {
+    el.textContent = '尚未載入'; el.style.color = '#94a3b8';
+  }
+}
+async function onCmtFile(input) {
+  const f = input.files[0]; if (!f) return;
+  S.commitment = JSON.parse(await readFile(f));
+  updateCmtStatus();
+}
+function addSeed() {
+  const wrap = $('seeds-wrap');
+  const n = wrap.children.length + 1;
+  const div = document.createElement('div');
+  div.className = 'seed-row';
+  div.innerHTML = `<span class="seed-no">第 ${n} 方</span><input type="text" placeholder="輸入任意隨機文字…"><button class="btn-remove" onclick="rmSeed(this)">×</button>`;
+  wrap.appendChild(div);
+  refreshSeedNums();
+}
+function rmSeed(btn) { btn.closest('.seed-row').remove(); refreshSeedNums(); }
+function refreshSeedNums() {
+  const rows = $('seeds-wrap').querySelectorAll('.seed-row');
+  rows.forEach((r, i) => {
+    r.querySelector('.seed-no').textContent = '第 ' + (i + 1) + ' 方';
+    r.querySelector('.btn-remove').style.visibility = rows.length > 1 ? 'visible' : 'hidden';
+  });
+}
+async function execDraw() {
+  if (!S.commitment) { alert('請先在步驟一建立承諾，或上傳承諾檔！'); return; }
+  const seeds = Array.from($('seeds-wrap').querySelectorAll('input')).map(i => i.value.trim()).filter(Boolean);
+  if (!seeds.length) { alert('請至少輸入一個種子！'); return; }
+  const count = parseInt($('d-count').value);
+  const pts   = S.commitment.participants;
+  if (count < 1 || count > pts.length) { alert('抽獎人數需在 1 到 ' + pts.length + ' 之間'); return; }
+
+  const btn = $('btn-draw');
+  btn.disabled = true; btn.textContent = '抽獎中…';
+  try {
+    const phash     = S.commitment.participants_hash;
+    const finalSeed = await deriveFinalSeed(seeds, phash);
+    const winners   = deterministicDraw(pts, count, finalSeed);
+    const seedHashes = await Promise.all(seeds.map(s => sha256Hex(s)));
+
+    S.drawRecord = {
+      phase:'draw', drawn_at:isoNow(),
+      participants_hash:phash, participants_count:pts.length,
+      seed_count:seeds.length, seed_hashes:seedHashes, seeds_plaintext:seeds,
+      final_seed:finalSeed, draw_count:count, winners,
+      algorithm:'XOR-HMAC-SHA256 key derivation + splitmix64 Fisher-Yates shuffle'
+    };
+
+    const box = $('winners-box');
+    const rankClass = i => i === 0 ? 'gold' : i === 1 ? 'silver' : i === 2 ? 'bronze' : '';
+    box.innerHTML = `<div class="winners-title">得獎者（共 ${winners.length} 名）</div>` +
+      winners.map((w, i) =>
+        `<div class="winner-row"><div class="rank-badge ${rankClass(i)}">${i+1}</div><div class="winner-name">${w}</div></div>`
+      ).join('');
+
+    $('d-final-seed').textContent = finalSeed;
+    $('draw-result').style.display = 'block';
+    $('draw-result').scrollIntoView({behavior:'smooth'});
+  } finally {
+    btn.disabled = false; btn.textContent = '執行抽獎';
+  }
+}
+function dlDrawRecord() {
+  if (!S.drawRecord) return;
+  dlJson(S.drawRecord, 'draw_' + tsTag() + '.json');
+}
+function gotoVerify() {
+  S.vCmt = S.commitment;
+  S.vRec = S.drawRecord;
+  if (S.vCmt) $('v-cmt-name').textContent = '✓ 從本次抽獎自動帶入';
+  if (S.vRec) $('v-rec-name').textContent = '✓ 從本次抽獎自動帶入';
+  showPanel('verify');
+}
+
+// ═══════════════════════════════════════
+// Step 3: Verify
+// ═══════════════════════════════════════
+async function onVCmt(input) {
+  const f = input.files[0]; if (!f) return;
+  S.vCmt = JSON.parse(await readFile(f));
+  $('v-cmt-name').textContent = '✓ ' + f.name;
+}
+async function onVRec(input) {
+  const f = input.files[0]; if (!f) return;
+  S.vRec = JSON.parse(await readFile(f));
+  $('v-rec-name').textContent = '✓ ' + f.name;
+}
+async function execVerify() {
+  const c = S.vCmt, r = S.vRec;
+  if (!c || !r) { alert('請上傳承諾檔和稽核紀錄！'); return; }
+  const errors = [];
+
+  const actualHash = await sha256Hex(c.participants.join('\n'));
+  if (actualHash !== c.participants_hash) errors.push('承諾檔名單內容與雜湊值不符（名單已被竄改）');
+  if (c.participants_hash !== r.participants_hash) errors.push('承諾檔與稽核紀錄的名單雜湊值不一致');
+
+  if (r.seeds_plaintext) {
+    const recomp = await deriveFinalSeed(r.seeds_plaintext, r.participants_hash);
+    if (recomp !== r.final_seed) errors.push('依明文種子重新計算的最終種子與紀錄不符');
+  }
+
+  const redrawn = deterministicDraw(c.participants, r.draw_count, r.final_seed);
+  if (JSON.stringify(redrawn) !== JSON.stringify(r.winners)) errors.push('依最終種子重新抽獎的結果與紀錄不符');
+
+  const el = $('verify-result');
+  if (!errors.length) {
+    el.innerHTML = `<div class="v-pass">
+      <div class="v-icon">✓</div>
+      <div class="v-title">驗證通過，紀錄完整未遭竄改</div>
+      <table class="info-table">
+        <tr><td>名單雜湊</td><td style="font-family:monospace;font-size:0.7rem">${r.participants_hash}</td></tr>
+        <tr><td>抽獎時間</td><td>${r.drawn_at||'未知'}</td></tr>
+        <tr><td>種子數量</td><td>${r.seed_count} 方</td></tr>
+        <tr><td>得獎者</td><td>${r.winners.join('、')}</td></tr>
+      </table>
+    </div>`;
+  } else {
+    el.innerHTML = `<div class="v-fail">
+      <div class="v-icon">✗</div>
+      <div class="v-title">驗證失敗</div>
+      <ul class="v-errors">${errors.map(e => `<li>${e}</li>`).join('')}</ul>
+    </div>`;
+  }
+  el.style.display = 'block';
+  el.scrollIntoView({behavior:'smooth'});
+}
+</script>
+</body>
+</html>

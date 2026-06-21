@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>可驗證公正抽獎系統 — 使用說明書</title>
+<style>
+/* ── 基礎 ── */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Microsoft JhengHei','PingFang TC','Segoe UI',sans-serif;font-size:14px;line-height:1.8;color:#1e293b;background:#fff}
+@media print{body{font-size:12px}.no-print{display:none}a{text-decoration:none}}
+
+/* ── 封面 ── */
+.cover{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(160deg,#1e3a8a 0%,#1d4ed8 50%,#2563eb 100%);color:#fff;text-align:center;padding:40px;page-break-after:always}
+.cover-badge{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);border-radius:8px;padding:6px 16px;font-size:12px;letter-spacing:2px;margin-bottom:32px;display:inline-block}
+.cover h1{font-size:2.4rem;font-weight:700;margin-bottom:12px;line-height:1.3}
+.cover .subtitle{font-size:1rem;opacity:.85;margin-bottom:48px;line-height:1.6}
+.cover-meta{font-size:0.82rem;opacity:.65;line-height:2}
+.cover-features{display:flex;gap:24px;justify-content:center;flex-wrap:wrap;margin:32px 0}
+.feature-chip{background:rgba(255,255,255,.18);border-radius:20px;padding:6px 18px;font-size:0.82rem;border:1px solid rgba(255,255,255,.25)}
+
+/* ── 文件本體 ── */
+.doc{max-width:860px;margin:0 auto;padding:40px 32px 80px}
+@media(max-width:680px){.doc{padding:24px 16px 60px}}
+
+/* ── 目錄 ── */
+.toc{background:#f8fafc;border:1.5px solid #e2e8f0;border-radius:10px;padding:24px 28px;margin:32px 0;page-break-after:always}
+.toc h2{font-size:1rem;font-weight:700;color:#1e40af;margin-bottom:14px;padding-bottom:8px;border-bottom:2px solid #dbeafe}
+.toc ol{padding-left:20px}
+.toc li{margin:5px 0}
+.toc a{color:#2563eb;text-decoration:none;font-size:0.875rem}
+.toc a:hover{text-decoration:underline}
+.toc .toc-sub{list-style:none;padding-left:16px;margin-top:4px}
+.toc .toc-sub li::before{content:"‣ ";color:#94a3b8}
+.toc .toc-sub a{color:#475569;font-size:0.82rem}
+
+/* ── 章節標題 ── */
+h2.section{font-size:1.25rem;font-weight:700;color:#1e40af;border-left:4px solid #2563eb;padding-left:14px;margin:40px 0 16px;page-break-before:auto}
+h3.sub{font-size:1rem;font-weight:700;color:#334155;margin:24px 0 10px}
+h4.step-h{font-size:0.875rem;font-weight:700;color:#475569;margin:16px 0 8px}
+
+/* ── 段落與清單 ── */
+p{margin-bottom:10px;color:#334155}
+ul,ol{padding-left:22px;margin-bottom:12px}
+li{margin:4px 0;color:#334155}
+li strong{color:#1e293b}
+
+/* ── 表格 ── */
+table{width:100%;border-collapse:collapse;margin:12px 0 20px;font-size:0.875rem}
+th{background:#1e40af;color:#fff;padding:9px 12px;text-align:left;font-weight:600}
+td{padding:8px 12px;border-bottom:1px solid #e2e8f0;vertical-align:top}
+tr:nth-child(even) td{background:#f8fafc}
+tr:hover td{background:#eff6ff}
+
+/* ── 標注框 ── */
+.box{border-radius:8px;padding:14px 16px;margin:14px 0;font-size:0.875rem}
+.box-blue{background:#eff6ff;border-left:4px solid #2563eb;color:#1e40af}
+.box-green{background:#f0fdf4;border-left:4px solid #16a34a;color:#166534}
+.box-yellow{background:#fffbeb;border-left:4px solid #d97706;color:#92400e}
+.box-red{background:#fef2f2;border-left:4px solid #dc2626;color:#991b1b}
+.box-title{font-weight:700;margin-bottom:4px}
+
+/* ── 步驟卡 ── */
+.steps-wrap{display:flex;flex-direction:column;gap:0;margin:16px 0}
+.step-card{display:flex;gap:16px;padding:16px 0;border-bottom:1px dashed #e2e8f0}
+.step-card:last-child{border-bottom:none}
+.step-num-big{width:36px;height:36px;border-radius:50%;background:#2563eb;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:0.95rem;flex-shrink:0;margin-top:2px}
+.step-body h4{font-weight:700;color:#1e293b;margin-bottom:4px}
+.step-body p{margin-bottom:4px;font-size:0.875rem}
+
+/* ── 程式碼 ── */
+code{background:#f1f5f9;border:1px solid #e2e8f0;border-radius:4px;padding:1px 6px;font-family:'Courier New',monospace;font-size:0.82rem;color:#1e40af}
+pre{background:#0f172a;color:#e2e8f0;border-radius:8px;padding:16px;overflow-x:auto;font-family:'Courier New',monospace;font-size:0.82rem;line-height:1.7;margin:10px 0 16px}
+pre .cmd{color:#7dd3fc}
+pre .flag{color:#86efac}
+pre .comment{color:#64748b}
+
+/* ── 浮水印／頁尾 ── */
+.page-footer{margin-top:60px;padding-top:16px;border-top:1px solid #e2e8f0;font-size:0.78rem;color:#94a3b8;text-align:center}
+
+/* ── 流程圖（純CSS）── */
+.flow{display:flex;align-items:center;flex-wrap:wrap;gap:0;margin:16px 0;font-size:0.82rem}
+.flow-box{background:#dbeafe;border:1.5px solid #93c5fd;border-radius:8px;padding:8px 14px;text-align:center;color:#1e40af;font-weight:600;min-width:90px}
+.flow-arrow{padding:0 8px;color:#94a3b8;font-size:1.1rem}
+.flow-time{font-size:0.72rem;color:#64748b;text-align:center;margin-top:2px}
+
+/* ── FAQ ── */
+.faq-item{border-bottom:1px solid #f1f5f9;padding:14px 0}
+.faq-item:last-child{border-bottom:none}
+.faq-q{font-weight:700;color:#1e40af;margin-bottom:6px}
+.faq-q::before{content:"Q  ";color:#2563eb}
+.faq-a{font-size:0.875rem;color:#475569;padding-left:20px}
+.faq-a::before{content:"A  ";font-weight:700;color:#16a34a}
+</style>
+</head>
+<body>
+
+<!-- ════════════════════════════════════════
+     封面
+═══════════════════════════════════════════ -->
+<div class="cover">
+  <div class="cover-badge">使用說明書 &nbsp;｜&nbsp; User Manual</div>
+  <h1>可驗證公正抽獎系統</h1>
+  <div class="subtitle">
+    名單承諾保護 &middot; 多方種子合併 &middot; 結果完全可重現<br>
+    適用於各類正式抽獎、抽籤、分組等需要公信力的場合
+  </div>
+  <div class="cover-features">
+    <div class="feature-chip">不可偽造</div>
+    <div class="feature-chip">不可動手腳</div>
+    <div class="feature-chip">可驗證性</div>
+    <div class="feature-chip">保留紀錄</div>
+  </div>
+  <div class="cover-meta">
+    版本 1.0 &nbsp;／&nbsp; 2026 年 6 月<br>
+    適用檔案：index.html（網頁版）&nbsp;／&nbsp; lottery.py（命令列版）
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════
+     文件本體
+═══════════════════════════════════════════ -->
+<div class="doc">
+
+<!-- 目錄 -->
+<div class="toc">
+  <h2>目　錄</h2>
+  <ol>
+    <li><a href="#s1">系統簡介</a>
+      <ul class="toc-sub">
+        <li><a href="#s1-1">什麼是「可驗證公正抽獎」</a></li>
+        <li><a href="#s1-2">四大安全保證</a></li>
+      </ul>
+    </li>
+    <li><a href="#s2">使用前準備</a>
+      <ul class="toc-sub">
+        <li><a href="#s2-1">網頁版需求</a></li>
+        <li><a href="#s2-2">命令列版需求</a></li>
+        <li><a href="#s2-3">名單格式說明</a></li>
+      </ul>
+    </li>
+    <li><a href="#s3">抽獎流程說明</a></li>
+    <li><a href="#s4">網頁版操作步驟（index.html）</a>
+      <ul class="toc-sub">
+        <li><a href="#s4-1">步驟一：鎖定名單</a></li>
+        <li><a href="#s4-2">步驟二：執行抽獎</a></li>
+        <li><a href="#s4-3">步驟三：驗證結果</a></li>
+      </ul>
+    </li>
+    <li><a href="#s5">命令列版操作步驟（lottery.py）</a></li>
+    <li><a href="#s6">稽核紀錄檔說明</a></li>
+    <li><a href="#s7">安全機制技術說明</a></li>
+    <li><a href="#s8">常見問題 FAQ</a></li>
+    <li><a href="#s9">注意事項與建議</a></li>
+  </ol>
+</div>
+
+
+<!-- ────────────────────────────────
+     第一章：系統簡介
+──────────────────────────────── -->
+<h2 class="section" id="s1">一、系統簡介</h2>
+
+<h3 class="sub" id="s1-1">什麼是「可驗證公正抽獎」</h3>
+<p>
+  傳統電腦抽獎程式的問題在於：主辦方可以在事後偷換名單、重跑程式直到出現想要的結果，
+  外部人員無從查核。本系統透過密碼學機制，使每一次抽獎都具備完整的<strong>公信力</strong>與<strong>事後可查性</strong>：
+</p>
+<ul>
+  <li>名單在抽獎前就被「封印」，任何事後更動都會被偵測到。</li>
+  <li>亂數種子由多方共同提供，任何一方都無法單獨操控結果。</li>
+  <li>演算法完全公開，任何人都可以用相同輸入重現完全相同的結果。</li>
+  <li>所有操作產生完整 JSON 稽核紀錄，供日後查證。</li>
+</ul>
+
+<h3 class="sub" id="s1-2">四大安全保證</h3>
+<table>
+  <tr><th>保證</th><th>機制</th><th>說明</th></tr>
+  <tr>
+    <td><strong>不可偽造</strong></td>
+    <td>SHA-256 名單承諾</td>
+    <td>抽獎前計算名單雜湊值並公告，事後若更動任何一個字，雜湊值就會不同，驗證必定失敗。</td>
+  </tr>
+  <tr>
+    <td><strong>不可動手腳</strong></td>
+    <td>多方種子 XOR + HMAC</td>
+    <td>需要所有見證方一起提供種子，任何一方只要提供真正的隨機字串，結果就無法被其他人操控。</td>
+  </tr>
+  <tr>
+    <td><strong>可驗證性</strong></td>
+    <td>確定性演算法</td>
+    <td>相同輸入（名單＋種子）永遠產生完全相同的輸出，任何人都可以自行重算驗證。</td>
+  </tr>
+  <tr>
+    <td><strong>保留紀錄</strong></td>
+    <td>JSON 稽核紀錄</td>
+    <td>承諾檔與抽獎紀錄包含所有操作參數，可供日後查核，也可交由第三方保管。</td>
+  </tr>
+</table>
+
+
+<!-- ────────────────────────────────
+     第二章：使用前準備
+──────────────────────────────── -->
+<h2 class="section" id="s2">二、使用前準備</h2>
+
+<h3 class="sub" id="s2-1">網頁版需求（index.html）</h3>
+<ul>
+  <li>現代瀏覽器（Chrome 90+、Edge 90+、Firefox 90+、Safari 15+ 擇一）</li>
+  <li>不需要網路連線，<strong>完全離線</strong>執行</li>
+  <li>不需要安裝任何程式或套件</li>
+  <li>作業系統不限（Windows / macOS / Linux 皆可）</li>
+</ul>
+
+<h3 class="sub" id="s2-2">命令列版需求（lottery.py）</h3>
+<ul>
+  <li>Python 3.10 以上版本</li>
+  <li>不需要安裝任何第三方套件（純標準函式庫）</li>
+  <li>Windows 使用者建議在 PowerShell 執行前先設定：<code>$env:PYTHONIOENCODING = "utf-8"</code></li>
+</ul>
+
+<h3 class="sub" id="s2-3">名單格式說明</h3>
+<p>參與者名單為純文字檔（.txt 或 .csv），格式規則如下：</p>
+<ul>
+  <li>每行一個姓名（或編號）</li>
+  <li><code>#</code> 開頭的行為<strong>註解</strong>，會被忽略</li>
+  <li>空白行自動略過</li>
+  <li>重複出現的姓名<strong>只計算一次</strong>（自動去重）</li>
+  <li>上限：理論上無限制，測試過 2 萬人，處理時間不到 10 ms</li>
+</ul>
+
+<p>範例名單（participants.txt）：</p>
+<pre><span class="comment"># 2026年度員工抽獎名單</span>
+<span class="comment"># 共 10 人參與</span>
+王小明
+李美玲
+張建國
+陳淑芬
+林志偉</pre>
+
+<div class="box box-yellow">
+  <div class="box-title">注意</div>
+  名單檔案請使用 <strong>UTF-8 編碼</strong>儲存，避免中文姓名出現亂碼。
+  在 Windows 記事本另存時，編碼請選「UTF-8」（而非 ANSI）。
+</div>
+
+
+<!-- ────────────────────────────────
+     第三章：流程說明
+──────────────────────────────── -->
+<h2 class="section" id="s3">三、抽獎流程說明</h2>
+
+<p>本系統將抽獎分為三個獨立階段，每個階段各有其目的與產出物：</p>
+
+<div class="flow">
+  <div>
+    <div class="flow-box">步驟一<br>鎖定名單</div>
+    <div class="flow-time">抽獎當天開始前</div>
+  </div>
+  <div class="flow-arrow">→</div>
+  <div>
+    <div class="flow-box">公告雜湊值</div>
+    <div class="flow-time">截圖或廣播給所有人</div>
+  </div>
+  <div class="flow-arrow">→</div>
+  <div>
+    <div class="flow-box">步驟二<br>執行抽獎</div>
+    <div class="flow-time">現場多方輸入種子</div>
+  </div>
+  <div class="flow-arrow">→</div>
+  <div>
+    <div class="flow-box">步驟三<br>驗證結果</div>
+    <div class="flow-time">任何時間、任何人</div>
+  </div>
+</div>
+
+<table>
+  <tr><th>階段</th><th>何時執行</th><th>由誰執行</th><th>產出物</th></tr>
+  <tr>
+    <td>步驟一：鎖定名單</td>
+    <td>抽獎活動開始前</td>
+    <td>主辦方</td>
+    <td>承諾檔（commitment_xxx.json）</td>
+  </tr>
+  <tr>
+    <td>（公告雜湊值）</td>
+    <td>步驟一完成後，步驟二開始前</td>
+    <td>主辦方向所有人公告</td>
+    <td>名單 SHA-256 雜湊值（64 字元）</td>
+  </tr>
+  <tr>
+    <td>步驟二：執行抽獎</td>
+    <td>抽獎現場</td>
+    <td>主辦方操作，各見證人輸入種子</td>
+    <td>稽核紀錄（draw_xxx.json）</td>
+  </tr>
+  <tr>
+    <td>步驟三：驗證結果</td>
+    <td>抽獎後任何時間</td>
+    <td>任何人（包含外部第三方）</td>
+    <td>驗證通過 ✓ 或失敗 ✗</td>
+  </tr>
+</table>
+
+
+<!-- ────────────────────────────────
+     第四章：網頁版操作
+──────────────────────────────── -->
+<h2 class="section" id="s4">四、網頁版操作步驟（index.html）</h2>
+
+<p>雙擊 <code>index.html</code> 用瀏覽器開啟，即可使用。畫面頂端有三個分頁標籤，依序操作。</p>
+
+<h3 class="sub" id="s4-1">步驟一：鎖定名單</h3>
+
+<div class="steps-wrap">
+  <div class="step-card">
+    <div class="step-num-big">1</div>
+    <div class="step-body">
+      <h4>上傳或貼上名單</h4>
+      <p>點擊「步驟一：鎖定名單」分頁。</p>
+      <p>將名單 .txt / .csv 檔案<strong>拖曳至藍色虛線框</strong>，或點擊該框選擇檔案。也可以直接在下方文字框<strong>貼上姓名清單</strong>（每行一個）。</p>
+    </div>
+  </div>
+  <div class="step-card">
+    <div class="step-num-big">2</div>
+    <div class="step-body">
+      <h4>確認參與者人數</h4>
+      <p>系統自動計算並顯示「參與者人數」與「名單 SHA-256 雜湊值」。</p>
+      <p>請確認人數是否正確。</p>
+    </div>
+  </div>
+  <div class="step-card">
+    <div class="step-num-big">3</div>
+    <div class="step-body">
+      <h4>公告雜湊值</h4>
+      <p>點擊雜湊值旁的「複製」按鈕，將這串 64 個字元的雜湊值<strong>以截圖、廣播或貼公告等方式向所有見證人公告</strong>，讓大家記錄備查。</p>
+      <p>這是抽獎公正性的關鍵步驟，請勿省略。</p>
+    </div>
+  </div>
+  <div class="step-card">
+    <div class="step-num-big">4</div>
+    <div class="step-body">
+      <h4>下載承諾檔</h4>
+      <p>點擊「下載承諾檔 JSON」，儲存 <code>commitment_xxx.json</code>。</p>
+      <p>此檔案是抽獎的依據，<strong>請妥善保存</strong>，不可修改其內容。</p>
+    </div>
+  </div>
+</div>
+
+<h3 class="sub" id="s4-2">步驟二：執行抽獎</h3>
+
+<div class="steps-wrap">
+  <div class="step-card">
+    <div class="step-num-big">1</div>
+    <div class="step-body">
+      <h4>確認承諾檔已載入</h4>
+      <p>若剛完成步驟一，承諾資訊會<strong>自動帶入</strong>，狀態欄會顯示綠色文字。</p>
+      <p>若從其他裝置進行，請點擊「上傳承諾檔」上傳 commitment_xxx.json。</p>
+    </div>
+  </div>
+  <div class="step-card">
+    <div class="step-num-big">2</div>
+    <div class="step-body">
+      <h4>設定抽出人數</h4>
+      <p>在「抽出人數」欄位輸入要抽幾名得獎者。</p>
+    </div>
+  </div>
+  <div class="step-card">
+    <div class="step-num-big">3</div>
+    <div class="step-body">
+      <h4>各方輸入隨機種子</h4>
+      <p>每位見證人依序在對應欄位輸入自己的隨機文字。可點擊「＋新增見證人」增加輸入格。</p>
+      <p>種子可以是任何內容（中文、英文、數字、符號皆可）。建議事先想好，不讓他人知道，現場直接輸入。</p>
+      <div class="box box-green">
+        <div class="box-title">建議做法</div>
+        至少安排 3 方：主辦單位、監察委員、現場公證人，各自輸入一組種子，確保沒有任何一方能單獨預測結果。
+      </div>
+    </div>
+  </div>
+  <div class="step-card">
+    <div class="step-num-big">4</div>
+    <div class="step-body">
+      <h4>執行抽獎</h4>
+      <p>確認所有人已輸入種子後，點擊「執行抽獎」按鈕。</p>
+      <p>結果立即顯示（第1名金色徽章、第2名銀色、第3名銅色）。</p>
+    </div>
+  </div>
+  <div class="step-card">
+    <div class="step-num-big">5</div>
+    <div class="step-body">
+      <h4>下載稽核紀錄</h4>
+      <p>點擊「下載稽核紀錄 JSON」，儲存 <code>draw_xxx.json</code>。</p>
+      <p>此檔案包含所有種子、最終種子與得獎者，是事後驗證的依據。</p>
+    </div>
+  </div>
+</div>
+
+<h3 class="sub" id="s4-3">步驟三：驗證結果</h3>
+
+<p>此步驟可由<strong>任何人、任何時間</strong>獨立執行，不需要與主辦方接觸。</p>
+
+<div class="steps-wrap">
+  <div class="step-card">
+    <div class="step-num-big">1</div>
+    <div class="step-body">
+      <h4>進入步驟三分頁</h4>
+      <p>若剛完成步驟二，可直接點「前往步驟三：驗證」，兩份檔案會自動帶入。</p>
+      <p>若為獨立第三方驗證，請手動上傳承諾檔與稽核紀錄。</p>
+    </div>
+  </div>
+  <div class="step-card">
+    <div class="step-num-big">2</div>
+    <div class="step-body">
+      <h4>點擊「開始驗證」</h4>
+      <p>系統會自動執行四項驗證：
+        <br>① 承諾檔名單與其雜湊值一致
+        <br>② 承諾檔與稽核紀錄的雜湊值相同
+        <br>③ 用明文種子重新推導最終種子，與紀錄吻合
+        <br>④ 用最終種子重新抽獎，結果與紀錄完全相同
+      </p>
+      <p>四項全部通過 → 顯示綠色「✓ 驗證通過」；任一項失敗 → 顯示紅色「✗ 驗證失敗」並指出問題所在。</p>
+    </div>
+  </div>
+</div>
+
+
+<!-- ────────────────────────────────
+     第五章：命令列版操作
+──────────────────────────────── -->
+<h2 class="section" id="s5">五、命令列版操作步驟（lottery.py）</h2>
+
+<p>開啟 PowerShell，切換到程式目錄後執行：</p>
+
+<pre><span class="comment"># 建議先設定 UTF-8 輸出，避免中文亂碼</span>
+<span class="cmd">$env:PYTHONIOENCODING = "utf-8"</span>
+
+<span class="comment"># 步驟一：鎖定名單</span>
+<span class="cmd">python lottery.py setup</span> <span class="flag">participants.txt</span>
+
+<span class="comment"># 步驟二：執行抽獎（互動模式，程式會依序請各方輸入種子）</span>
+<span class="cmd">python lottery.py draw</span> <span class="flag">commitment_xxx.json</span> <span class="flag">-n 3</span>
+
+<span class="comment"># 步驟三：驗證結果</span>
+<span class="cmd">python lottery.py verify</span> <span class="flag">commitment_xxx.json draw_xxx.json</span></pre>
+
+<h4 class="step-h">全部參數說明</h4>
+<table>
+  <tr><th>指令</th><th>參數</th><th>說明</th></tr>
+  <tr><td rowspan="2"><code>setup</code></td><td><code>participants_file</code></td><td>名單檔案路徑（必填）</td></tr>
+  <tr><td><code>-o 輸出路徑</code></td><td>指定承諾檔輸出路徑（選填，預設自動命名）</td></tr>
+  <tr><td rowspan="3"><code>draw</code></td><td><code>commitment_file</code></td><td>承諾檔路徑（必填）</td></tr>
+  <tr><td><code>-n 人數</code></td><td>抽出幾名得獎者（預設 1）</td></tr>
+  <tr><td><code>-s 種子1 種子2 ...</code></td><td>直接在命令列提供種子（省略則進入互動模式）</td></tr>
+  <tr><td rowspan="2"><code>verify</code></td><td><code>commitment_file</code></td><td>承諾檔路徑（必填）</td></tr>
+  <tr><td><code>record_file</code></td><td>稽核紀錄路徑（必填）</td></tr>
+</table>
+
+<div class="box box-blue">
+  <div class="box-title">跨平台互相驗證</div>
+  網頁版（index.html）與命令列版（lottery.py）使用<strong>完全相同的演算法</strong>，
+  兩者產生的 JSON 檔案可以互相驗證：用網頁版進行的抽獎，可以用 lottery.py 驗證；反之亦然。
+</div>
+
+
+<!-- ────────────────────────────────
+     第六章：稽核紀錄說明
+──────────────────────────────── -->
+<h2 class="section" id="s6">六、稽核紀錄檔說明</h2>
+
+<h3 class="sub">承諾檔（commitment_xxx.json）</h3>
+<table>
+  <tr><th>欄位</th><th>說明</th></tr>
+  <tr><td><code>phase</code></td><td>固定值 <code>"setup"</code></td></tr>
+  <tr><td><code>created_at</code></td><td>建立時間（UTC ISO 8601 格式）</td></tr>
+  <tr><td><code>participants_count</code></td><td>參與者人數</td></tr>
+  <tr><td><code>participants_hash</code></td><td>名單的 SHA-256 雜湊值（核心承諾值）</td></tr>
+  <tr><td><code>participants</code></td><td>完整參與者名單陣列</td></tr>
+</table>
+
+<h3 class="sub">稽核紀錄（draw_xxx.json）</h3>
+<table>
+  <tr><th>欄位</th><th>說明</th></tr>
+  <tr><td><code>phase</code></td><td>固定值 <code>"draw"</code></td></tr>
+  <tr><td><code>drawn_at</code></td><td>抽獎時間（UTC ISO 8601 格式）</td></tr>
+  <tr><td><code>participants_hash</code></td><td>抽獎時使用的名單雜湊值（須與承諾檔一致）</td></tr>
+  <tr><td><code>seed_count</code></td><td>種子數量（見證方人數）</td></tr>
+  <tr><td><code>seed_hashes</code></td><td>各方種子的 SHA-256 雜湊值陣列</td></tr>
+  <tr><td><code>seeds_plaintext</code></td><td>各方種子明文陣列（驗證時需要）</td></tr>
+  <tr><td><code>final_seed</code></td><td>合併後的最終種子（公開，可複製貼出）</td></tr>
+  <tr><td><code>draw_count</code></td><td>本次抽獎人數</td></tr>
+  <tr><td><code>winners</code></td><td>得獎者名單陣列（依排名順序）</td></tr>
+  <tr><td><code>algorithm</code></td><td>演算法說明字串</td></tr>
+</table>
+
+
+<!-- ────────────────────────────────
+     第七章：技術說明
+──────────────────────────────── -->
+<h2 class="section" id="s7">七、安全機制技術說明</h2>
+
+<p>本節說明系統採用的密碼學演算法，可供技術人員審核。</p>
+
+<h3 class="sub">演算法流程</h3>
+<ol>
+  <li>
+    <strong>名單標準化</strong>：將所有參與者姓名以換行符號 <code>\n</code> 串接為字串。
+  </li>
+  <li>
+    <strong>名單承諾</strong>：計算標準化名單字串的 SHA-256，得到 <code>participants_hash</code>，於抽獎前公告。
+  </li>
+  <li>
+    <strong>種子合併</strong>：
+    <ul>
+      <li>每個種子分別計算 SHA-256 → 32 bytes</li>
+      <li>所有種子雜湊做逐位元組 XOR → <code>combined_key</code>（32 bytes）</li>
+      <li>計算 HMAC-SHA256(key=combined_key, msg=participants_hash) → <code>final_seed</code>（64 hex）</li>
+    </ul>
+  </li>
+  <li>
+    <strong>洗牌抽獎</strong>：以 <code>final_seed</code> 前 8 bytes 作為 splitmix64 亂數產生器的初始狀態，執行 Fisher-Yates shuffle，取前 N 名為得獎者。
+  </li>
+</ol>
+
+<table>
+  <tr><th>元件</th><th>演算法</th><th>用途</th></tr>
+  <tr><td>名單雜湊</td><td>SHA-256</td><td>名單承諾（防篡改）</td></tr>
+  <tr><td>種子雜湊</td><td>SHA-256</td><td>各方種子均一化為 32 bytes</td></tr>
+  <tr><td>種子合併</td><td>XOR + HMAC-SHA256</td><td>多方種子合併，結果與名單綁定</td></tr>
+  <tr><td>亂數產生器</td><td>splitmix64</td><td>確定性 PRNG，Python 與 JS 完全相同</td></tr>
+  <tr><td>洗牌演算法</td><td>Fisher-Yates shuffle</td><td>無偏的均勻隨機排列</td></tr>
+</table>
+
+<div class="box box-blue">
+  <div class="box-title">為何用 XOR 合併種子？</div>
+  XOR 有一個重要性質：只要其中一個輸入是真正隨機的，輸出就是隨機的，無論其他輸入是什麼。
+  因此，即使其中一位見證人的種子很弱（例如只輸入「1」），只要有一位見證人提供了真正隨機的字串，
+  最終結果就是不可預測的。
+</div>
+
+
+<!-- ────────────────────────────────
+     第八章：FAQ
+──────────────────────────────── -->
+<h2 class="section" id="s8">八、常見問題 FAQ</h2>
+
+<div class="faq-item">
+  <div class="faq-q">雜湊值要怎麼「公告」？有什麼建議做法？</div>
+  <div class="faq-a">可截圖、口頭廣播、貼在現場白板、傳送到群組聊天室，或事先以電子郵件寄給所有見證人。重點是在步驟二開始前讓所有人記錄下來，事後才能對照。</div>
+</div>
+<div class="faq-item">
+  <div class="faq-q">種子要輸入什麼？有長度限制嗎？</div>
+  <div class="faq-a">種子可以是任意文字，沒有長度限制。建議每位見證人事先想好一段對自己有意義的隨機句子，不讓他人知道，抽獎當下現場輸入。種子越長、越隨機越好，但即使很短，只要多方種子各自獨立，安全性就有保障。</div>
+</div>
+<div class="faq-item">
+  <div class="faq-q">只有一個人提供種子，還安全嗎？</div>
+  <div class="faq-a">技術上能用，但公信力較低。如果只有主辦方提供種子，仍有可能被質疑「事前試過很多種子直到出現想要的結果」。建議至少三方：主辦方、監察委員、現場公證人。</div>
+</div>
+<div class="faq-item">
+  <div class="faq-q">稽核紀錄 JSON 裡有種子明文，這樣安全嗎？</div>
+  <div class="faq-a">在抽獎「之後」，種子就應該公開揭露——這是 commit-reveal 機制的設計：先承諾、後揭露。種子在抽獎前不公開，抽獎後公開才能供第三方驗證。若有特殊隱私需求，可在驗證完成後手動刪除紀錄檔中的 seeds_plaintext 欄位，但這樣就無法再進行完整驗證。</div>
+</div>
+<div class="faq-item">
+  <div class="faq-q">可以重跑抽獎嗎？結果會一樣嗎？</div>
+  <div class="faq-a">相同的承諾檔＋相同的種子，永遠得到完全相同的結果。這正是「可驗證性」的保證。若想得到不同結果，必須更換至少一個種子。</div>
+</div>
+<div class="faq-item">
+  <div class="faq-q">承諾檔很大（幾十 MB），瀏覽器處理得了嗎？</div>
+  <div class="faq-a">測試結果：2 萬人名單的承諾檔約 250 KB，現代瀏覽器處理時間不到 1 秒，完全沒有問題。即使到 10 萬人，也在合理範圍內。</div>
+</div>
+<div class="faq-item">
+  <div class="faq-q">第三方要如何獨立驗證？</div>
+  <div class="faq-a">取得 commitment_xxx.json 和 draw_xxx.json 兩份檔案後，用瀏覽器開啟 index.html，進入步驟三，上傳這兩份檔案，點「開始驗證」。不需要安裝任何程式，也不需要網路。</div>
+</div>
+<div class="faq-item">
+  <div class="faq-q">電腦當機或網路斷線怎麼辦？</div>
+  <div class="faq-a">本系統完全離線運作，不依賴網路。電腦當機後重新開啟 index.html，再次上傳相同的承諾檔並輸入相同的種子，就能得到完全相同的結果。</div>
+</div>
+
+
+<!-- ────────────────────────────────
+     第九章：注意事項
+──────────────────────────────── -->
+<h2 class="section" id="s9">九、注意事項與建議</h2>
+
+<div class="box box-red">
+  <div class="box-title">重要事項</div>
+  <ul style="margin:4px 0 0 16px">
+    <li>步驟一的承諾檔（commitment_xxx.json）<strong>不可修改</strong>，任何更動都會造成驗證失敗。</li>
+    <li>雜湊值必須在步驟二<strong>開始前</strong>公告，若在看到抽獎結果後才公告，失去防偽意義。</li>
+    <li>種子明文存於稽核紀錄中，如需長期保存，建議連同承諾檔一起存放於可信任的位置（如公開雲端或第三方保管）。</li>
+  </ul>
+</div>
+
+<h3 class="sub">建議的現場操作程序</h3>
+<ol>
+  <li>活動開始前，主辦方先完成步驟一，取得雜湊值。</li>
+  <li>在正式宣布「抽獎即將開始」的同時，公告名單雜湊值（截圖投影到大螢幕，或口頭唸出最後 8 個字元供確認）。</li>
+  <li>請監察委員與公證人先各自想好種子，確認後現場輸入（螢幕勿讓他人看到輸入過程，避免種子外洩）。</li>
+  <li>確認所有見證人輸入完畢後，點擊「執行抽獎」。</li>
+  <li>公布結果，同時下載稽核紀錄 JSON 並保存。</li>
+  <li>公開最終種子（稽核紀錄的 final_seed 欄位），讓任何人都可以自行驗證。</li>
+</ol>
+
+<h3 class="sub">保存建議</h3>
+<table>
+  <tr><th>檔案</th><th>建議保存方式</th></tr>
+  <tr><td>commitment_xxx.json</td><td>主辦方電腦＋備份一份至見證人；或上傳至公開雲端</td></tr>
+  <tr><td>draw_xxx.json</td><td>同上；可一併公開供第三方下載驗證</td></tr>
+  <tr><td>index.html / lottery.py</td><td>保存程式版本，確保事後驗證使用相同程式</td></tr>
+</table>
+
+<div class="page-footer">
+  可驗證公正抽獎系統 &nbsp;|&nbsp; 版本 1.0 &nbsp;|&nbsp; 2026 年 6 月<br>
+  本系統為開放原始碼工具，演算法完全透明可審核。
+</div>
+
+</div><!-- /doc -->
+</body>
+</html>

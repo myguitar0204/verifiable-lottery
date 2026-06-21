@@ -1,0 +1,4 @@
+.claude/
+_test_*.json
+*.pyc
+__pycache__/
