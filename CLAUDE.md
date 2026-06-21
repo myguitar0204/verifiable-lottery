@@ -11,6 +11,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - `lottery.py` — 命令列版（Python 3.10+，純標準函式庫）
 - `index.html` — 網頁版（單一 HTML 檔案，零依賴，離線執行）
 
+GitHub repo：<https://github.com/myguitar0204/verifiable-lottery>
+線上展示：<https://myguitar0204.github.io/verifiable-lottery/>（GitHub Pages 從 `main` 分支根目錄部署，push 後自動更新）
+
 ## 執行指令
 
 Windows PowerShell 執行前需設定編碼：
@@ -94,6 +97,27 @@ state = BigInt.asUintN(64, state + 0x9E3779B97F4A7C15n);
 - 每行一個姓名，`#` 開頭為註解，空行略過，重複姓名自動去重
 - 必須 UTF-8 編碼
 - 無人數上限（2 萬人實測 < 5 ms）
+
+### CSV 多欄位（僅網頁版支援）
+
+網頁版上傳檔案時會呼叫 `detectCSV()` 判斷：若第一行含至少兩個逗號分隔欄位即視為 CSV。判斷標頭列的規則是「第一列所有欄位皆為非數字」，若成立則該列作為下拉選單顯示文字、其餘列為資料；否則所有列都是資料、欄位顯示為「欄位 1/2/3…」。
+
+切換下拉選單後會即時重新計算名單雜湊與承諾。**CLI 版不處理 CSV**，需自行預先抽出單欄。
+
+## 網頁版客製化（`index.html` 設定面板）
+
+右上角「⚙ 客製化設定」展開後可調整：
+
+1. **活動資訊** — 標題、副標題、Logo 圖檔。Logo 用 `URL.createObjectURL()` 顯示，不會上傳到任何地方。
+2. **色彩主題** — 5 個預設主題（藍/青綠/紫/玫瑰紅/琥珀）或自訂顏色 picker。
+
+### CSS 主題機制
+
+所有主色透過 `:root` CSS custom properties 控制（`--p` 主色、`--pd` 深色、`--ph` hover、`--pl` 淺色、`--pvl`/`--pvlh` 極淺背景、`--plb` 邊框）。新增需要套色的元件時，**務必用這些變數而不是 hardcode 顏色**，否則切換主題時不會跟著變。
+
+預設主題定義在 JS 的 `THEMES` 物件（7-tuple 對應上述 7 個變數）。自訂顏色透過 `hexToHsl`/`hslToHex` 從主色推導其他 6 色，調整公式時需考慮 HSL clamp 範圍以維持對比度。
+
+**這些客製化只影響顯示，不寫入 commitment/draw JSON**，不影響跨語言驗證。
 
 ## 跨語言驗證測試方式
 
